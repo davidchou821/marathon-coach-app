@@ -1,0 +1,7 @@
+# 與 pyproject.toml 的 dependencies 保持一致（測試會檢查）；下限已在 CI 以 constraints-min.txt 驗證
+altair>=5,<7
+numpy>=2.0,<3
+pandas>=2.2.2,<4
+requests>=2.31,<3
+streamlit>=1.51,<2
+tzdata

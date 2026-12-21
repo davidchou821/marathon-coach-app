@@ -1,0 +1,6 @@
+# 宣告支援的最低版本。CI 會用這組版本跑一次測試：pip install -r requirements.txt -c constraints-min.txt
+altair==5.0.0
+numpy==2.0.0
+pandas==2.2.2
+requests==2.31.0
+streamlit==1.51.0

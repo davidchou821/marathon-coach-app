@@ -1,0 +1,8 @@
+# 專案層級的 Streamlit 設定（本機與 Streamlit Cloud 都會套用）
+[browser]
+# 不回傳 Streamlit 的使用統計
+gatherUsageStats = false
+
+[client]
+# 程式出錯時，網頁上只顯示錯誤類型，不顯示含原始碼路徑的完整追蹤（完整內容仍會寫在伺服器的 log／終端機）
+showErrorDetails = "type"

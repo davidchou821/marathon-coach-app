@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # requirements.txt 寫的是版本範圍，不需要逐版更新；constraints-min.txt 是刻意固定的「最低支援版本」，不能被自動調高。
+  # 所以關掉一般的版本更新 PR（上限 0）；有已知弱點時的安全性更新 PR 不受這個上限影響，仍然會開。
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly

@@ -1,0 +1,4 @@
+#!/bin/bash
+# 點 App 時在終端機打開「Marathon Coach.command」（App 放在程式資料夾裡才找得到）
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+open -a Terminal "$ROOT/Marathon Coach.command"

@@ -1,0 +1,72 @@
+name: release
+
+# 建立 GitHub Release（以 CHANGELOG.md 對應的段落當說明），兩種方式：
+# 1. Actions → release → Run workflow（只能在 main 上執行）：依 marathon_coach.__version__ 建立 tag 與 Release
+# 2. 推送 v 開頭的 tag（例如 v1.0.0）
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+# 預設唯讀；只有最後建立 Release 的 job 有寫入權限，而且它不安裝也不執行任何第三方套件
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: 發版前檢查
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest ruff bandit pip-audit
+      - run: python -m pytest -q
+      - run: ruff check .
+      - run: bandit -q -r app.py marathon_coach
+      - run: pip-audit -r requirements.txt
+      - name: 決定版號
+        id: version
+        run: |
+          version="$(python -c 'import marathon_coach; print(marathon_coach.__version__)')"
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} 與 __version__ ${version} 不一致"; exit 1; }
+          fi
+          echo "tag=v${version}" >> "${GITHUB_OUTPUT}"
+
+  release:
+    name: 建立 Release
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 取出這一版的更新紀錄
+        run: |
+          awk -v tag="${TAG}" '
+            /^## / { on = (index($0, "## " tag " ") == 1 || $0 == "## " tag) ; next }
+            on { print }
+          ' CHANGELOG.md > release-notes.md
+          test -s release-notes.md || { echo "CHANGELOG.md 找不到 ${TAG} 的段落"; exit 1; }
+      - name: 建立 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # tag 不存在時會在目前這個 commit 上建立；同一版號已有 Release 時會失敗（不會覆蓋）
+        run: gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" --title "${TAG}" --notes-file release-notes.md

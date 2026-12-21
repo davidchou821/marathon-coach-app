@@ -1,0 +1,49 @@
+[project]
+name = "marathon-coach"
+version = "1.1.3"
+description = "依 intervals.icu（Garmin 同步）資料，以 Daniels VDOT 預測半馬／全馬成績"
+requires-python = ">=3.10"
+dependencies = [
+    "altair>=5,<7",
+    "numpy>=2.0,<3",
+    "pandas>=2.2.2,<4",
+    "requests>=2.31,<3",
+    "streamlit>=1.51,<2",
+    "tzdata",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+readme = "README.md"
+
+[project.urls]
+Homepage = "https://github.com/davidchou821/marathon-coach-app"
+Changelog = "https://github.com/davidchou821/marathon-coach-app/blob/main/CHANGELOG.md"
+Security = "https://github.com/davidchou821/marathon-coach-app/blob/main/SECURITY.md"
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff", "bandit", "pip-audit"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["marathon_coach", "marathon_coach.ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 160
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F/W：基本錯誤；B：常見 bug；S：安全（bandit 規則）；UP：過時寫法
+select = ["E", "F", "W", "B", "S", "UP"]
+ignore = [
+    "E501",  # 行寬由 line-length 與人工判斷
+    "B905",  # zip() 不加 strict=：長度已由呼叫端保證
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "E702"]  # 測試用 assert、假密碼與精簡寫法
